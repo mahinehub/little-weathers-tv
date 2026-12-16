@@ -1,0 +1,5 @@
+# Copy to signing.properties (git-ignored) to sign `assembleRelease`. Keep the same key for every update of a client's app.
+storeFile=C:/keys/client.jks
+storePassword=change-me
+keyAlias=client
+keyPassword=change-me

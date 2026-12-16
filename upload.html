@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Photo library</title>
+<style>
+  /* Industrial: black, mono, flat, 1px borders, one signal colour. */
+  :root {
+    --bg: #0b0c0a; --panel: #121410; --line: #2a2d26; --ink: #e8eadf; --dim: #9a9f90;
+    --signal: #c6ff4a; --signal-ink: #0b0c0a; --bad: #ff3b30; --warn: #ffb800;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; border-radius: 0; }
+  html { background: var(--bg); color-scheme: dark; }
+  body { margin: 0; font: 15px/1.5 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  [hidden] { display: none !important; }
+  main { max-width: 880px; margin: 0 auto; padding: 16px; }
+  h1, h2 { font-size: 15px; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: .08em; }
+  header.bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 20px; }
+  section { border: 1px solid var(--line); background: var(--panel); margin-bottom: 20px; }
+  section > h2 { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  section > h2 span { color: var(--dim); font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .pad { padding: 14px; }
+  label { display: block; font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input, textarea, select { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: 10px; min-height: 44px; }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible, .drop:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+  .row2 { display: grid; gap: 0 14px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  button { font: inherit; min-height: 44px; padding: 0 16px; color: var(--ink); background: transparent; border: 1px solid var(--dim); cursor: pointer; }
+  button:hover { border-color: var(--ink); }
+  button.primary { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); font-weight: 700; }
+  button.danger { color: var(--bad); border-color: var(--bad); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .drop { display: grid; place-items: center; text-align: center; min-height: 160px; border: 1px dashed var(--dim); padding: 16px; cursor: pointer; color: var(--dim); }
+  .drop.over { border-color: var(--signal); color: var(--signal); }
+  .preview { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  .preview img { width: 100%; max-height: 360px; object-fit: contain; background: #000; border: 1px solid var(--line); }
+  .facts { color: var(--dim); font-size: 13px; margin: 8px 0 0; }
+  .facts b { color: var(--ink); font-weight: 400; }
+  .hint { font-size: 13px; margin: 6px 0 0; min-height: 20px; color: var(--dim); }
+  .hint.ok { color: var(--signal); } .hint.warn { color: var(--warn); } .hint.bad { color: var(--bad); }
+  .meter { height: 6px; background: var(--bg); border: 1px solid var(--line); margin-top: 12px; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--signal); }
+  .status { min-height: 22px; margin-top: 10px; }
+  .status.bad { color: var(--bad); } .status.ok { color: var(--signal); }
+  /* library */
+  .item { display: grid; grid-template-columns: 72px 1fr; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: start; }
+  .item:first-child { border-top: 0; }
+  .item img { width: 72px; height: 72px; object-fit: cover; background: #000; border: 1px solid var(--line); }
+  .item h3 { font-size: 15px; margin: 0; overflow-wrap: anywhere; }
+  .item p { margin: 2px 0 0; color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
+  .item .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .item .acts button { min-width: 44px; }
+  .empty { padding: 20px 14px; color: var(--dim); }
+  /* pin gate + dialog */
+  #gate { min-height: 100svh; display: grid; place-items: center; padding: 16px; }
+  #gate form { width: min(380px, 100%); border: 1px solid var(--line); background: var(--panel); padding: 20px; }
+  #gate h1 { margin-bottom: 16px; }
+  dialog { width: min(640px, calc(100% - 24px)); max-height: calc(100svh - 24px); background: var(--panel); color: var(--ink); border: 1px solid var(--dim); padding: 0; }
+  dialog::backdrop { background: rgba(0,0,0,.8); }
+  dialog form > .pad { max-height: calc(100svh - 150px); overflow: auto; }
+  dialog footer { display: flex; gap: 8px; justify-content: flex-end; padding: 12px 14px; border-top: 1px solid var(--line); }
+  @media (prefers-reduced-motion: no-preference) { .meter i { transition: width .15s linear; } }
+</style>
+</head>
+<body>
+
+<div id="gate" hidden>
+  <form id="pinForm" autocomplete="off">
+    <h1>Studio PIN</h1>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="text" autocomplete="current-password" required>
+    <p class="hint bad" id="pinMsg" role="alert"></p>
+    <button class="primary" type="submit" style="width:100%;margin-top:8px">Unlock</button>
+  </form>
+</div>
+
+<main id="app" hidden>
+  <header class="bar">
+    <h1>Photo library</h1>
+    <button type="button" id="lock">Lock</button>
+  </header>
+
+  <section>
+    <h2>Add a photo</h2>
+    <form id="upForm" class="pad" novalidate>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a photo">
+        <span id="dropText">Drop a photo here or tap to choose one</span>
+      </div>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" hidden>
+      <div class="preview" id="preview" hidden>
+        <img id="prevImg" alt="Selected photo preview">
+        <p class="facts" id="facts"></p>
+      </div>
+
+      <label for="title">Title</label>
+      <input id="title" maxlength="120" required>
+      <div class="row2">
+        <div><label for="date">Date / location</label><input id="date" maxlength="60"></div>
+        <div><label for="songTitle">Song title</label><input id="songTitle" maxlength="120"></div>
+      </div>
+      <label for="story">Story / caption</label>
+      <textarea id="story" maxlength="20000"></textarea>
+      <label for="youtube">YouTube video URL</label>
+      <input id="youtube" type="url" inputmode="url" placeholder="https://youtu.be/…" autocapitalize="off" spellcheck="false">
+      <p class="hint" id="ytHint"></p>
+      <label for="spotify">Spotify URL</label>
+      <input id="spotify" type="url" inputmode="url" placeholder="https://open.spotify.com/track/…" autocapitalize="off" spellcheck="false">
+      <p class="hint" id="spHint"></p>
+
+      <div class="meter" id="meter" hidden><i id="meterBar"></i></div>
+      <p class="status" id="upStatus" role="status"></p>
+      <button class="primary" type="submit" id="upBtn" style="width:100%">Upload to TV</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>On the TV <span id="count"></span></h2>
+    <div id="list"></div>
+  </section>
+</main>
+
+<dialog id="editDlg">
+  <form id="editForm" method="dialog" novalidate>
+    <h2 class="pad" style="padding-bottom:0">Edit story</h2>
+    <div class="pad">
+      <label for="eTitle">Title</label><input id="eTitle" maxlength="120">
+      <div class="row2">
+        <div><label for="eDate">Date / location</label><input id="eDate" maxlength="60"></div>
+        <div><label for="eSong">Song title</label><input id="eSong" maxlength="120"></div>
+      </div>
+      <label for="eStory">Story / caption</label><textarea id="eStory" maxlength="20000"></textarea>
+      <label for="eYt">YouTube video URL</label><input id="eYt" type="url" autocapitalize="off" spellcheck="false">
+      <p class="hint" id="eYtHint"></p>
+      <label for="eSp">Spotify URL</label><input id="eSp" type="url" autocapitalize="off" spellcheck="false">
+      <p class="hint" id="eSpHint"></p>
+      <p class="status" id="eStatus" role="status"></p>
+    </div>
+    <footer>
+      <button type="button" id="eCancel">Cancel</button>
+      <button type="submit" class="primary" id="eSave">Save</button>
+    </footer>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const PIN_KEY = "archive-admin-pin";
+  let pin = sessionStorage.getItem(PIN_KEY) || "";
+  let photos = [];
+  let file = null;
+
+  /* ---------- PIN gate ---------- */
+  function lock(message) {
+    pin = ""; sessionStorage.removeItem(PIN_KEY);
+    $("app").hidden = true; $("gate").hidden = false;
+    $("pinMsg").textContent = message || "";
+    $("pin").value = ""; $("pin").focus();
+    if ($("editDlg").open) $("editDlg").close();
+  }
+  function unlocked() {
+    $("gate").hidden = true; $("app").hidden = false;
+    loadLibrary();
+  }
+  async function api(path, init = {}) {
+    const headers = Object.assign({ "X-Admin-Pin": pin }, init.headers);
+    const res = await fetch(path, Object.assign({}, init, { headers, cache: "no-store" }));
+    let data = null;
+    try { data = await res.json(); } catch { /* no body */ }
+    if (res.status === 401) { lock((data && data.error) || "Wrong PIN"); throw new Error("locked"); }
+    if (!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+    return data;
+  }
+  $("pinForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    pin = $("pin").value.trim();
+    $("pinMsg").textContent = "";
+    try {
+      await api("/api/upload");
+      sessionStorage.setItem(PIN_KEY, pin);
+      unlocked();
+    } catch (err) {
+      if (err.message !== "locked") $("pinMsg").textContent = err.message;
+    }
+  });
+  $("lock").addEventListener("click", () => lock(""));
+
+  /* ---------- link checks (same rules as the server and the TV app) ---------- */
+  function ytId(v) {
+    v = v.trim();
+    if (/^[\w-]{11}$/.test(v)) return v;
+    try {
+      const x = new URL(/^https?:\/\//i.test(v) ? v : "https://" + v), h = x.hostname.toLowerCase();
+      let id = "";
+      if (h === "youtu.be") id = x.pathname.slice(1);
+      else if (/(^|\.)youtube(-nocookie)?\.com$/.test(h)) id = x.searchParams.get("v") || (x.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/) || [])[1] || "";
+      return /^[\w-]{11}$/.test(id) ? id : "";
+    } catch { return ""; }
+  }
+  function checkYt(value, hint) {
+    const v = value.trim();
+    hint.className = "hint";
+    if (!v) { hint.textContent = ""; return true; }
+    if (ytId(v)) { hint.textContent = "Video found. It will play on the TV."; hint.classList.add("ok"); return true; }
+    if (/search_query|\/results/.test(v)) {
+      hint.textContent = "This is a YouTube search page, not a video. The TV cannot play it. Open the video and copy its link.";
+      hint.classList.add("warn");
+    } else {
+      hint.textContent = "No video in this link. Use youtu.be/…, youtube.com/watch?v=… or music.youtube.com/watch?v=…";
+      hint.classList.add("bad");
+    }
+    return false;
+  }
+  function checkSp(value, hint) {
+    const v = value.trim();
+    hint.className = "hint";
+    if (!v) { hint.textContent = ""; return true; }
+    let ok = false;
+    try { const x = new URL(/^https?:\/\//i.test(v) ? v : "https://" + v); ok = x.hostname === "open.spotify.com" && /\/(track|album|playlist|episode|show|artist)\/[A-Za-z0-9]{10,30}/.test(x.pathname); } catch { /* invalid */ }
+    hint.textContent = ok ? "Spotify link found." : "Use an open.spotify.com/track/… link. Search pages cannot play.";
+    hint.classList.add(ok ? "ok" : "bad");
+    return ok;
+  }
+  $("youtube").addEventListener("input", () => checkYt($("youtube").value, $("ytHint")));
+  $("spotify").addEventListener("input", () => checkSp($("spotify").value, $("spHint")));
+  $("eYt").addEventListener("input", () => checkYt($("eYt").value, $("eYtHint")));
+  $("eSp").addEventListener("input", () => checkSp($("eSp").value, $("eSpHint")));
+
+  /* ---------- file picking + preview ---------- */
+  const MAX_BYTES = 24 * 1024 * 1024; // Workers KV stores 25 MiB per item
+  const mb = (n) => (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + " MB";
+  function pick(f) {
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp|avif|gif)$/.test(f.type)) { setStatus("Use a JPEG, PNG, WebP, AVIF or GIF photo.", "bad"); return; }
+    if (f.size > MAX_BYTES) {
+      file = null; $("preview").hidden = true; $("file").value = "";
+      $("dropText").textContent = "Drop a photo here or tap to choose one";
+      setStatus(`That photo is ${mb(f.size)}. The TV library takes up to 24 MB per photo. Export it again as a high-quality JPEG (it can stay 4K), then choose it again.`, "bad");
+      return;
+    }
+    file = f; setStatus("");
+    const url = URL.createObjectURL(f), img = $("prevImg");
+    img.onload = () => {
+      const facts = $("facts");
+      facts.textContent = "";
+      for (const [k, v] of [["Original", `${img.naturalWidth} × ${img.naturalHeight} px`], ["Size", mb(f.size)], ["File", f.name]]) {
+        const b = document.createElement("b"); b.textContent = v;
+        facts.append(k + " ", b, "   ");
+      }
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+    $("preview").hidden = false;
+    $("dropText").textContent = "Choose a different photo";
+    if (!$("title").value) $("title").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").slice(0, 120);
+  }
+  $("drop").addEventListener("click", () => $("file").click());
+  $("drop").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } });
+  $("file").addEventListener("change", () => pick($("file").files[0]));
+  for (const t of ["dragenter", "dragover"]) $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("over"); });
+  for (const t of ["dragleave", "drop"]) $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.remove("over"); });
+  $("drop").addEventListener("drop", (e) => pick(e.dataTransfer.files[0]));
+
+  function setStatus(text, kind) { const s = $("upStatus"); s.textContent = text; s.className = "status" + (kind ? " " + kind : ""); }
+
+  /* ---------- upload (XHR for a real progress bar) ---------- */
+  $("upForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!file) return setStatus("Choose a photo first.", "bad");
+    if (file.size > MAX_BYTES) return setStatus("That photo is over 24 MB.", "bad");
+    if (!$("title").value.trim()) return setStatus("A title is required.", "bad");
+    if (!checkYt($("youtube").value, $("ytHint")) || !checkSp($("spotify").value, $("spHint"))) return setStatus("Fix the song link first.", "bad");
+
+    const fd = new FormData();
+    fd.append("file", file);
+    for (const [k, id] of [["title", "title"], ["date", "date"], ["story", "story"], ["songTitle", "songTitle"], ["youtube", "youtube"], ["spotify", "spotify"]]) fd.append(k, $(id).value.trim());
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload");
+    xhr.setRequestHeader("X-Admin-Pin", pin);
+    $("upBtn").disabled = true; $("meter").hidden = false; $("meterBar").style.width = "0";
+    setStatus("Uploading the original file…");
+    xhr.upload.onprogress = (ev) => {
+      if (!ev.lengthComputable) return;
+      $("meterBar").style.width = (ev.loaded / ev.total * 100) + "%";
+      setStatus(`Uploading ${mb(ev.loaded)} of ${mb(ev.total)}`);
+    };
+    xhr.onerror = () => { $("upBtn").disabled = false; setStatus("Network error. Nothing was saved.", "bad"); };
+    xhr.onload = () => {
+      $("upBtn").disabled = false;
+      let data = null; try { data = JSON.parse(xhr.responseText); } catch { /* no body */ }
+      if (xhr.status === 401) return lock((data && data.error) || "Wrong PIN");
+      if (xhr.status >= 300) return setStatus((data && data.error) || `Upload failed (${xhr.status})`, "bad");
+      photos = data.photos || []; renderList();
+      setStatus("Published. The TV picks it up the next time it is online.", "ok");
+      $("upForm").reset(); file = null; $("preview").hidden = true; $("meter").hidden = true;
+      $("dropText").textContent = "Drop a photo here or tap to choose one";
+      $("ytHint").textContent = ""; $("spHint").textContent = "";
+    };
+    xhr.send(fd);
+  });
+
+  /* ---------- library ---------- */
+  async function loadLibrary() {
+    try {
+      const res = await fetch("/api/content", { cache: "no-store" });
+      photos = (await res.json()).photos || [];
+    } catch { photos = []; }
+    renderList();
+  }
+  function renderList() {
+    const list = $("list");
+    list.replaceChildren();
+    $("count").textContent = photos.length ? `${photos.length} ${photos.length === 1 ? "story" : "stories"}` : "";
+    if (!photos.length) {
+      const p = document.createElement("p"); p.className = "empty";
+      p.textContent = "Nothing published yet. The TV shows its built-in content until you add a photo.";
+      list.append(p); return;
+    }
+    photos.forEach((p, i) => {
+      const row = document.createElement("div"); row.className = "item";
+      const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      if (/^https:/.test(p.image || "")) img.src = p.image;
+      const text = document.createElement("div");
+      const h = document.createElement("h3"); h.textContent = p.title;
+      const meta = document.createElement("p"); meta.textContent = [p.date, p.music && p.music.songTitle].filter(Boolean).join("  ·  ");
+      text.append(h, meta);
+      const acts = document.createElement("div"); acts.className = "acts";
+      const mk = (label, aria, fn, cls, disabled) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.setAttribute("aria-label", aria);
+        if (cls) b.className = cls; b.disabled = !!disabled; b.addEventListener("click", fn); return b;
+      };
+      acts.append(
+        mk("Up", `Move ${p.title} up`, () => move(i, -1), "", i === 0),
+        mk("Down", `Move ${p.title} down`, () => move(i, 1), "", i === photos.length - 1),
+        mk("Edit", `Edit ${p.title}`, () => openEdit(p)),
+        mk("Delete", `Delete ${p.title}`, () => del(p), "danger"),
+      );
+      row.append(img, text, acts);
+      list.append(row);
+    });
+  }
+  async function move(i, d) {
+    const j = i + d; if (j < 0 || j >= photos.length) return;
+    [photos[i], photos[j]] = [photos[j], photos[i]]; renderList();
+    try { await api("/api/upload", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reorder: photos.map((p) => p.id) }) }); }
+    catch (err) { if (err.message !== "locked") { alert(err.message); loadLibrary(); } }
+  }
+  async function del(p) {
+    if (!confirm(`Delete "${p.title}"?\n\nThe photo is removed from the TV library and its original file is erased. This cannot be undone.`)) return;
+    try { const data = await api("/api/upload?id=" + encodeURIComponent(p.id), { method: "DELETE" }); photos = data.photos || []; renderList(); }
+    catch (err) { if (err.message !== "locked") alert(err.message); }
+  }
+
+  /* ---------- edit dialog ---------- */
+  let editing = null;
+  function openEdit(p) {
+    editing = p; const m = p.music || {};
+    $("eTitle").value = p.title || ""; $("eDate").value = p.date || ""; $("eStory").value = p.feelingStory || "";
+    $("eSong").value = m.songTitle || ""; $("eYt").value = m.youtubeUrl || ""; $("eSp").value = m.spotify || "";
+    $("eStatus").textContent = ""; $("eStatus").className = "status";
+    checkYt($("eYt").value, $("eYtHint")); checkSp($("eSp").value, $("eSpHint"));
+    $("editDlg").showModal();
+  }
+  $("eCancel").addEventListener("click", () => $("editDlg").close());
+  $("editForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const st = $("eStatus");
+    if (!$("eTitle").value.trim()) { st.textContent = "A title is required."; st.className = "status bad"; return; }
+    if (!checkYt($("eYt").value, $("eYtHint")) || !checkSp($("eSp").value, $("eSpHint"))) { st.textContent = "Fix the song link first."; st.className = "status bad"; return; }
+    $("eSave").disabled = true;
+    try {
+      const data = await api("/api/upload", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        id: editing.id, title: $("eTitle").value, date: $("eDate").value, story: $("eStory").value,
+        songTitle: $("eSong").value, youtube: $("eYt").value, spotify: $("eSp").value,
+      }) });
+      photos = data.photos || []; renderList(); $("editDlg").close();
+    } catch (err) { if (err.message !== "locked") { st.textContent = err.message; st.className = "status bad"; } }
+    $("eSave").disabled = false;
+  });
+
+  /* ---------- start ---------- */
+  if (pin) {
+    api("/api/upload").then(unlocked).catch((err) => { if (err.message !== "locked") lock(err.message); });
+  } else lock("");
+})();
+</script>
+</body>
+</html>

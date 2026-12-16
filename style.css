@@ -1,0 +1,312 @@
+/* Layout and motion. Colours and fonts come from themes.css. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out-expo: cubic-bezier(.87, 0, .13, 1);
+}
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  background-color: var(--bg); background-image: var(--bg-image); background-size: var(--bg-size);
+  color: var(--ink); font-family: var(--font-ui); -webkit-font-smoothing: antialiased;
+}
+button, a { font: inherit; color: inherit; cursor: pointer; }
+button { border: 0; background: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+#backdrop {
+  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+  transition: opacity 1.2s;
+}
+body[data-state="grid"] #backdrop, body[data-state="detail"] #backdrop { opacity: .28; }
+
+.masthead { position: fixed; z-index: 3; top: 18px; left: 50%; translate: -50% 0; pointer-events: none; }
+.brand {
+  font-family: var(--font-display); font-size: 1rem; white-space: nowrap;
+  background: var(--panel-bg); color: var(--panel-ink);
+  border: var(--line); border-radius: var(--pill-radius); padding: 8px 18px;
+}
+
+/* ---------- intro ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; gap: 32px; padding: 24px 24px 17vh;
+  text-align: center; visibility: hidden; transition: opacity .5s, visibility 0s .5s;
+  opacity: 0; pointer-events: none;
+}
+body[data-state="intro-text"] .intro { visibility: visible; opacity: 1; pointer-events: auto; transition-delay: 0s; }
+.intro-text { font-family: var(--font-body); font-weight: 400; font-size: clamp(1.4rem, 3.3vw, 3rem); line-height: 1.3; }
+.line { display: block; overflow: hidden; padding-bottom: .06em; }
+.line > span {
+  display: block; translate: 0 108%; scale: .9; opacity: 0;
+  transition: translate 1.2s var(--ease-in-out-expo), scale 1.2s var(--ease-in-out-expo), opacity 1.2s var(--ease-in-out-expo);
+  transition-delay: calc(var(--i) * .1s);
+}
+body[data-state="intro-text"] .line > span { translate: 0 0; scale: 1; opacity: 1; }
+#enter { opacity: 0; translate: 0 50px; transition: opacity 1.2s var(--ease-out-expo), translate 1.2s var(--ease-out-expo), scale .16s ease-out; }
+body[data-state="intro-text"] #enter { opacity: 1; translate: 0 0; transition-delay: .5s, .5s, 0s; }
+
+/* ---------- pill button: fill grows from the centre on hover ---------- */
+.pill {
+  position: relative; display: inline-block; overflow: hidden; isolation: isolate;
+  padding: 13px 34px; border: var(--line); border-radius: var(--pill-radius);
+  background: var(--panel-bg); color: var(--panel-ink);
+  font-family: var(--font-ui); font-size: 1rem; text-decoration: none; text-transform: uppercase;
+}
+.pill:active { scale: .97; }
+.pill::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent);
+  clip-path: inset(50% round 999px); transition: clip-path .45s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .pill:hover { color: var(--accent-ink); }
+  .pill:hover::before { clip-path: inset(0 round 0); }
+}
+.pill.small { padding: 9px 18px; font-size: .8rem; }
+
+/* ---------- grid ---------- */
+.grid {
+  position: fixed; inset: 0; z-index: 1; overflow: clip; touch-action: none;
+  user-select: none; cursor: grab; perspective: 1400px; visibility: hidden;
+}
+body[data-state="grid"] .grid, body[data-state="detail"] .grid { visibility: visible; }
+.grid.dragging, .grid.dragging .tile { cursor: grabbing; }
+.tile {
+  position: absolute; top: 0; left: 0; width: var(--tile-w); height: var(--tile-h);
+  will-change: transform; -webkit-user-drag: none;
+}
+.tile-card {
+  position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; backface-visibility: hidden;
+  background: var(--panel-bg); color: var(--panel-ink); border: var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow); transition: scale .3s var(--ease-out-expo);
+}
+@media (hover: hover) { .tile:hover .tile-card { scale: 1.04; } }
+.tile:focus-visible { outline: none; }
+.tile:focus-visible .tile-card { outline: 3px solid var(--accent); outline-offset: 5px; }
+.tile-bar {
+  display: var(--bar-display); justify-content: space-between; padding: 5px 9px;
+  background: var(--bar-bg); border-bottom: var(--line); font-size: .7rem; white-space: nowrap; overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.tile img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: var(--radius); pointer-events: none; }
+
+/* grain + vignette */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: .11; /* no blend mode: it would recomposite the whole screen each frame */
+  background:
+    radial-gradient(ellipse at center, transparent 55%, #0008),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+}
+
+/* ---------- hover badge: outer is moved by JS, inner animates in CSS ---------- */
+.badge { position: fixed; top: 0; left: 0; z-index: 5; pointer-events: none; will-change: transform; }
+.badge-inner {
+  display: flex; flex-direction: column; gap: 2px; width: max-content; max-width: 240px;
+  padding: 8px 13px; background: var(--panel-bg); color: var(--panel-ink);
+  border: var(--line); border-radius: var(--radius); font-size: .8rem;
+  opacity: 0; scale: .92; transform-origin: left top; transition: opacity .15s, scale .2s var(--ease-out-expo);
+}
+.badge-inner span { color: var(--muted); font-size: .72rem; }
+.badge.show .badge-inner { opacity: 1; scale: 1; }
+
+/* ---------- theme switcher ---------- */
+.themes {
+  position: fixed; z-index: 3; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; width: max-content; max-width: min(780px, calc(100vw - 20px)); padding: 5px;
+  background: var(--panel-bg); color: var(--panel-ink); border: var(--line); border-radius: min(var(--pill-radius), 24px);
+}
+.themes button { padding: 7px 11px; border-radius: var(--pill-radius); font-size: .72rem; white-space: nowrap; }
+.themes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- detail overlay ---------- */
+.detail {
+  width: 100%; height: 100%; max-width: 100%; max-height: 100%; border: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: transparent; color: var(--panel-ink);
+}
+.detail::backdrop { background: transparent; }
+/* the dimmer is its own layer so only its opacity animates */
+.detail::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--overlay); opacity: 0; transition: opacity .26s ease-out; }
+.detail.open::before { opacity: 1; transition-duration: .5s; }
+/* the photo is not faded in: the flying copy lands exactly on it */
+.d-photo, .d-info, .close { opacity: 0; transition: opacity .24s ease-out; }
+.detail.open .d-photo, .detail.open .d-info, .detail.open .close { opacity: 1; }
+.detail:not(.open) .d-music { opacity: 0; transition: opacity .24s ease-out; }
+.detail.open .d-info { transition: opacity .45s ease-out .12s; }
+.detail.open .d-photo { transition: none; }
+.close { position: fixed; top: 20px; left: 20px; z-index: 3; }
+.detail-layout {
+  display: grid; gap: 24px; align-items: start; max-width: 1120px; margin: 0 auto; padding: 88px 24px 48px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr; grid-template-areas: "info photo" "info music";
+}
+.panel { background: var(--panel-bg); border: var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(20px, 3vw, 38px); }
+.d-info { grid-area: info; }
+.d-photo { grid-area: photo; justify-self: center; width: min(100%, max(240px, 36vh)); }
+.d-photo img { display: block; width: 100%; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: var(--line); border-radius: var(--radius); }
+.d-music { grid-area: music; display: flex; flex-direction: column; gap: 8px; padding-block: 22px; }
+.d-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.d-info h2 { font-family: var(--font-display); font-size: clamp(1.9rem, 4vw, 3.4rem); line-height: 1.1; margin: 10px 0 18px; overflow-wrap: anywhere; outline: none; }
+.d-music h3 { font-family: var(--font-display); font-size: 1.4rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin-bottom: 26px; }
+.tags li { border: var(--line); border-radius: var(--pill-radius); padding: 4px 12px; font-size: .75rem; }
+.story { font-family: var(--font-body); font-size: 1.08rem; line-height: 1.75; max-width: 65ch; overflow-wrap: anywhere; }
+.story p + p { margin-top: 1.2em; }
+.why { font-family: var(--font-body); line-height: 1.6; color: var(--muted); }
+.music-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+#mPlayer iframe { display: block; width: 100%; height: 160px; border: 0; border-radius: 12px; }
+.reveal { opacity: 0; translate: 0 36px; }
+.detail.open .reveal {
+  opacity: 1; translate: 0 0;
+  transition: opacity .6s var(--ease-out-expo), translate .6s var(--ease-out-expo);
+  transition-delay: calc(.24s + var(--i) * .04s);
+}
+.flyer { position: fixed; z-index: 2; object-fit: cover; pointer-events: none; border-radius: var(--radius); }
+
+.noscript { position: fixed; inset: 40% 0 auto; text-align: center; z-index: 9; }
+
+@media (max-width: 768px) {
+  .detail-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "photo" "info" "music"; padding: 76px 14px 36px; }
+  .close { top: 12px; left: 12px; }
+  .d-photo { width: min(100%, 42vh); }
+  .themes { flex-wrap: nowrap; justify-content: flex-start; width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .themes button { flex-shrink: 0; scroll-snap-align: center; }
+  .badge { display: none; }
+}
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .line > span, #enter, .reveal { translate: none !important; scale: none !important; }
+  .line > span, #enter, .reveal, .detail.open .reveal, .detail.open .d-photo { transition: opacity .3s !important; }
+  .tile-card, .pill::before, .badge-inner { transition: none; }
+}
+
+/* =====================================================================
+   TV mode (?tv=1). Everything below is scoped to [data-tv] or the TV-only
+   elements, so a normal browser is untouched. Motion: transform / translate /
+   scale / opacity only. Ring colours come from --focus-a / --focus-b (themes.css).
+   ===================================================================== */
+.tv-caption, .tv-clock, .tv-menu-btn, .tv-menu { display: none; }
+
+/* 10-foot scale: rem-based sizes follow the screen height */
+html[data-tv] { font-size: clamp(15px, 2.8vh, 44px); }
+body[data-tv="true"] { padding: 0; cursor: none; }
+body[data-tv="true"] .grid { cursor: none; }
+body[data-tv="true"] .themes, body[data-tv="true"] .badge { display: none; }
+body[data-tv="true"][data-themebar="on"] .themes { display: flex; }
+body[data-tv="true"] .masthead { top: 4vh; }
+body[data-tv="true"] .brand { font-size: 1.15rem; padding: .5em 1.2em; }
+body[data-tv="true"] .intro { padding-bottom: 14vh; }
+body[data-tv="true"] .intro-text { font-size: clamp(1.6rem, 5.2vh, 4rem); }
+body[data-tv="true"] .pill { font-size: 1.1rem; padding: .7em 2em; }
+body[data-tv="true"] .pill.small { font-size: .95rem; padding: .55em 1.3em; }
+body[data-tv="true"] .tile-bar { font-size: .8rem; }
+
+/* focus ring: ink on the outside (reads on every background), accent inside (reads on the card) */
+.tile::after {
+  content: ""; position: absolute; inset: -18px; z-index: 1; pointer-events: none;
+  border: 5px solid var(--focus-b); outline: 5px solid var(--focus-a); outline-offset: -10px;
+  border-radius: calc(var(--radius) + 14px);
+  opacity: 0; transform: translate3d(0, 0, 0) scale(.94); will-change: transform, opacity;
+  transition: transform 140ms cubic-bezier(.22, 1, .36, 1), opacity 140ms ease;
+}
+body[data-tv="true"] .tile.tv-focused { z-index: 2; }
+body[data-tv="true"] .tile.tv-focused::after { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+body[data-tv="true"] .tile-card {
+  transform: translate3d(0, 0, 0); will-change: transform; contain: layout style paint;
+  transition: transform 140ms cubic-bezier(.22, 1, .36, 1), opacity 140ms ease;
+}
+body[data-tv="true"] .tile.tv-focused .tile-card { transform: translate3d(0, 0, 0) scale(1.06); }
+body[data-tv="true"] :is(.pill, .detail a, .detail button):is(:focus, .tv-focused) {
+  outline: 4px solid var(--focus-b); outline-offset: 3px;
+}
+body[data-tv="true"] .pill:is(:focus, .tv-focused) { color: var(--accent-ink); }
+body[data-tv="true"] .pill:is(:focus, .tv-focused)::before { clip-path: inset(0 round 0); }
+
+/* caption under the focused tile (moved by JS like the hover badge) */
+body[data-tv="true"] .tv-caption {
+  display: flex; flex-direction: column; gap: 2px; position: fixed; top: 0; left: 0; z-index: 3; pointer-events: none;
+  padding: .55em .9em; background: var(--panel-bg); color: var(--panel-ink); border: var(--line); border-radius: var(--radius);
+  font-size: 1rem; line-height: 1.3; will-change: transform;
+  opacity: 0; transition: opacity .2s;
+}
+body[data-tv="true"] .tv-caption.show { opacity: 1; }
+.tv-caption span { color: var(--muted); font-size: .85em; }
+
+/* ambient clock + menu button sit inside the overscan-safe area; they drift a few px so a static
+   screensaver never burns a fixed pattern into an OLED */
+body[data-tv="true"] .tv-clock {
+  display: flex; flex-direction: column; position: fixed; z-index: 3; left: 4vw; bottom: 4vh; pointer-events: none;
+  padding: .55em 1em; background: var(--panel-bg); color: var(--panel-ink); border: var(--line); border-radius: var(--radius);
+  font-variant-numeric: tabular-nums; animation: burn-in-shift 540s ease-in-out infinite alternate;
+}
+.tv-clock strong { font-family: var(--font-display); font-size: 1.7rem; font-weight: 400; line-height: 1.1; }
+.tv-clock span { color: var(--muted); font-size: .9rem; }
+body[data-tv="true"] .tv-menu-btn {
+  display: inline-block; position: fixed; z-index: 3; top: 4vh; right: 4vw;
+  transition: opacity .3s, scale .16s ease-out; animation: burn-in-shift 540s ease-in-out infinite alternate-reverse;
+}
+body[data-tv="true"]:not([data-state="grid"]) .tv-menu-btn, body[data-tv="true"][data-menu] .tv-menu-btn { opacity: 0; pointer-events: none; }
+body[data-tv="true"] .brand { animation: burn-in-shift 540s ease-in-out infinite alternate; }
+@keyframes burn-in-shift { from { transform: translate(0, 0); } to { transform: translate(14px, 9px); } }
+
+/* quick menu: slides in from the right */
+body[data-tv="true"] .tv-menu {
+  display: flex; flex-direction: column; position: fixed; z-index: 6; top: 0; right: 0; bottom: 0; width: min(34vw, 30rem);
+  padding: 6vh 2.2vw 5vh; gap: 1rem; background: var(--panel-bg); color: var(--panel-ink); border-left: var(--line);
+  translate: 100% 0; opacity: 0; visibility: hidden;
+  transition: translate .4s var(--ease-out-expo), opacity .25s, visibility 0s .4s;
+}
+body[data-tv="true"][data-menu] .tv-menu { translate: 0 0; opacity: 1; visibility: visible; transition-delay: 0s; }
+.tv-menu-title { font-family: var(--font-display); font-size: 1.4rem; }
+.tv-menu-list { display: flex; flex-direction: column; gap: .4rem; overflow-y: auto; overscroll-behavior: contain; padding: 6px; scrollbar-width: none; }
+.tv-item {
+  display: block; width: 100%; text-align: left; padding: .6em .9em; border-radius: var(--radius);
+  font-size: 1.05rem; text-transform: capitalize; border: var(--line); background: var(--panel-bg); color: var(--panel-ink);
+}
+.tv-item.on::after { content: " ✓"; }
+.tv-item.tv-focused {
+  background: var(--accent); color: var(--accent-ink);
+  outline: 4px solid var(--focus-b); outline-offset: 2px;
+}
+
+/* story dialog on TV */
+body[data-tv="true"] .close { top: 4vh; left: 4vw; }
+body[data-tv="true"] .detail-layout { max-width: min(1500px, 100%); padding: calc(4vh + 4.5rem) 4vw 6vh; gap: 2.2vw; }
+body[data-tv="true"] .d-photo { width: min(100%, 46vh); }
+body[data-tv="true"] .story { font-size: 1.1rem; max-width: 60ch; }
+body[data-tv="true"] #mPlayer iframe { height: 9rem; }
+/* inline players: visible (WebView mutes hidden / zero-size frames), unfocusable (tabindex -1 set in JS) */
+#mPlayer .yt-box { position: relative; width: 100%; min-width: 240px; min-height: 135px; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+#mPlayer .yt-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#mPlayer .sp-box { width: 100%; min-width: 300px; min-height: 152px; }
+body[data-tv="true"] #mPlayer .sp-box iframe { height: 152px; }
+body[data-tv="true"] #mPlayer .yt-box iframe { height: 100%; }
+.song-status {
+  padding: .5em .8em; border: 3px solid var(--panel-ink); border-radius: var(--radius);
+  background: var(--panel-ink); color: var(--panel-bg); font-weight: 700; line-height: 1.3;
+}
+.song-status[hidden] { display: none; }
+
+/* ---- weak-GPU mode: no blur, no filters, no layered shadows; crisp borders instead ---- */
+html[data-tv], body[data-tv="true"] { --shadow: none; }
+html[data-tv][data-theme] { --shadow: none; }
+body[data-tv="true"], body[data-tv="true"] * {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  filter: none !important; text-shadow: none !important;
+}
+body[data-tv="true"] .tile-card, body[data-tv="true"] .panel, body[data-tv="true"] .tv-menu, body[data-tv="true"] .tv-caption,
+body[data-tv="true"] .pill, body[data-tv="true"] .brand { box-shadow: none !important; }
+body[data-tv="true"] .tv-menu, body[data-tv="true"] .tv-caption { background: var(--panel-bg); border: var(--line); }
+body[data-tv="true"]::after { display: none; }           /* grain + vignette: a full-screen layer over moving content */
+body[data-tv="true"] .grid { perspective: none; contain: layout style paint; will-change: transform; }
+body[data-tv="true"] .tile { will-change: transform; }
+
+/* story changes with Left / Right: quick fade of the content, the dimmer stays */
+.detail.open.swapping .reveal, .detail.open.swapping .d-photo { opacity: 0; translate: 0 10px; transition-duration: .12s; transition-delay: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile::after, .tv-caption, .tv-menu, body[data-tv="true"] .tile-card { transition: opacity .2s !important; scale: none !important; transform: none !important; }
+  .tv-menu { translate: none !important; }
+  .tv-clock, .tv-menu-btn, body[data-tv="true"] .brand { animation: none !important; }
+}

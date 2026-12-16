@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="anime-desktop">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Photo Story Archive</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- non-blocking: a TV waking offline must not wait for the font host -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@400;600&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Courier+Prime:wght@400;700&family=DM+Mono:wght@400;500&family=EB+Garamond:wght@400;600&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif&family=Newsreader:opsz,wght@6..72,400&family=Press+Start+2P&family=Syne:wght@500;800&family=VT323&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Fredoka:wght@400;600&family=Shrikhand&family=Space+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:wght@400;600&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Courier+Prime:wght@400;700&family=DM+Mono:wght@400;500&family=EB+Garamond:wght@400;600&family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif&family=Newsreader:opsz,wght@6..72,400&family=Press+Start+2P&family=Syne:wght@500;800&family=VT323&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Fredoka:wght@400;600&family=Shrikhand&family=Space+Mono:wght@400;700&family=Unbounded:wght@500;800&display=swap"></noscript>
+  <link rel="stylesheet" href="./themes.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-state="loading">
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+
+  <header class="masthead">
+    <p class="brand" id="brand"></p>
+  </header>
+
+  <section class="intro" id="intro" aria-live="polite">
+    <h1 class="intro-text" id="introText"></h1>
+    <button type="button" class="pill" id="enter"><span id="enterLabel">Enter experience</span></button>
+  </section>
+
+  <main class="grid" id="grid" aria-label="Photo archive. Drag, scroll or use arrow keys to explore." inert></main>
+
+  <div class="badge" id="badge" aria-hidden="true">
+    <div class="badge-inner"><strong id="badgeTitle"></strong><span id="badgeMeta"></span></div>
+  </div>
+
+  <nav class="themes" id="themes" aria-label="Theme"></nav>
+
+  <!-- TV only (hidden and unused in a normal browser) -->
+  <div class="tv-caption" id="tvCaption" aria-hidden="true"><strong id="capTitle"></strong><span id="capMeta"></span></div>
+  <div class="tv-clock" id="tvClock" hidden aria-hidden="true"><strong id="clockTime"></strong><span id="clockDate"></span></div>
+  <button type="button" class="pill small tv-menu-btn" id="tvMenuBtn" hidden><span id="tvMenuLabel">Menu</span></button>
+  <div class="tv-menu" id="tvMenu" role="menu" aria-label="Quick menu" hidden>
+    <p class="tv-menu-title" id="tvMenuTitle">Quick menu</p>
+    <div class="tv-menu-list" id="tvMenuList"></div>
+  </div>
+
+  <dialog class="detail" id="detail" aria-labelledby="dTitle">
+    <button type="button" class="pill close" id="close"><span>Close</span></button>
+    <article class="detail-layout">
+      <figure class="d-photo"><img id="dImage" alt=""></figure>
+
+      <div class="d-info panel">
+        <p class="d-label reveal" style="--i:0" id="dLabel"></p>
+        <h2 class="reveal" style="--i:1" id="dTitle" tabindex="-1"></h2>
+        <ul class="tags reveal" style="--i:2" id="dTags" aria-label="Mood and context"></ul>
+        <div class="story reveal" style="--i:3" id="dStory"></div>
+      </div>
+
+      <aside class="d-music panel reveal" style="--i:4" id="dMusic" aria-label="Music for this photo">
+        <p class="d-label">Soundtrack <span id="mPlatform"></span></p>
+        <h3 id="mSong"></h3>
+        <p id="mArtist"></p>
+        <p class="why" id="mWhy"></p>
+        <p class="song-status" id="mStatus" role="status" hidden></p>
+        <div id="mPlayer"></div>
+        <div class="music-actions">
+          <button type="button" class="pill small" id="mLoad"><span>Load player</span></button>
+          <a class="pill small" id="mLink" target="_blank" rel="noopener noreferrer"><span>Open song ↗</span></a>
+        </div>
+      </aside>
+    </article>
+  </dialog>
+
+  <noscript><p class="noscript">This archive needs JavaScript.</p></noscript>
+  <script src="./content.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+/* Themes. Each one only sets variables plus a little decoration.
+   Readability rule: --panel-bg is always opaque and --panel-ink contrasts with it,
+   so story text never sits on a pattern. */
+
+:root,
+[data-theme="anime-desktop"] {
+  --bg: #f1effc; --ink: #15131f;
+  --bg-image:
+    linear-gradient(#15131f14 1px, transparent 1px),
+    linear-gradient(90deg, #15131f14 1px, transparent 1px);
+  --bg-size: 36px 36px;
+  --panel-bg: #ffffff; --panel-ink: #15131f; --muted: #55506b;
+  --accent: #b3127f; --accent-ink: #ffffff;
+  --line: 1px solid #15131f; --radius: 4px; --pill-radius: 999px;
+  --shadow: 0 10px 28px #3a2a7a26;
+  --font-display: "DM Mono", ui-monospace, monospace;
+  --font-ui: "DM Mono", ui-monospace, monospace;
+  --font-body: "Fraunces", Georgia, serif;
+  --particle-a: #e83fb4; --particle-b: #1b6bff;
+  --overlay: #f1effcf2;
+  --bar-display: flex; --bar-bg: #ffffff;
+  /* TV focus ring: outer ink (reads on any background) + inner accent (reads on the card). Override per theme if a pair is weak. */
+  --focus-a: var(--accent); --focus-b: var(--ink);
+}
+
+[data-theme="maximalist-kawaii"] {
+  --bg: #fffaf0; --ink: #1f2a5c;
+  --bg-image:
+    radial-gradient(circle at 18% 28%, #cf2f4e40 0 70px, transparent 71px),
+    radial-gradient(circle at 82% 68%, #1f66c740 0 100px, transparent 101px),
+    radial-gradient(circle at 64% 12%, #9fcb3b55 0 55px, transparent 56px),
+    repeating-linear-gradient(0deg, #5aa7f01f 0 28px, transparent 28px 56px),
+    repeating-linear-gradient(90deg, #5aa7f01f 0 28px, transparent 28px 56px);
+  --bg-size: auto;
+  --panel-bg: #fffdf6; --panel-ink: #1f2a5c; --muted: #4a5486;
+  --accent: #c4213f; --accent-ink: #fffaf0;
+  --line: 3px solid #c4213f; --radius: 18px; --pill-radius: 999px;
+  --shadow: 0 0 0 5px #fff, 0 10px 24px #1f2a5c33;
+  --font-display: "Shrikhand", "Fredoka", cursive;
+  --font-ui: "Fredoka", system-ui, sans-serif;
+  --font-body: "Fredoka", system-ui, sans-serif;
+  --particle-a: #c4213f; --particle-b: #1f66c7;
+  --overlay: #cfe6fbf2;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="cyber-y2k"] {
+  --bg: #2a0a6b; --ink: #ffffff;
+  --bg-image:
+    radial-gradient(circle at 12% 80%, #ffa31a99 0, transparent 22%),
+    radial-gradient(circle at 85% 18%, #ff2bd699 0, transparent 30%),
+    linear-gradient(135deg, #3b0f99, #6a22e6 55%, #23085c);
+  --bg-size: auto;
+  --panel-bg: #14062f; --panel-ink: #f4f0ff; --muted: #c3b5f0;
+  --accent: #c8ff2e; --accent-ink: #14062f;
+  --line: 1px solid #c8ff2e; --radius: 2px 18px; --pill-radius: 4px 16px;
+  --shadow: 0 0 24px #ff2bd655;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-ui: "Space Mono", ui-monospace, monospace;
+  --font-body: system-ui, "Segoe UI", sans-serif;
+  --particle-a: #c8ff2e; --particle-b: #ff2bd6;
+  --overlay: #23085cf2;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="neo-brutalist"] {
+  --bg: #d9d5cd; --ink: #111111;
+  --bg-image:
+    repeating-linear-gradient(0deg, #0000 0 158px, #11111122 158px 160px),
+    repeating-linear-gradient(90deg, #0000 0 118px, #11111122 118px 120px);
+  --bg-size: auto;
+  --panel-bg: #f1eee8; --panel-ink: #111111; --muted: #45423d;
+  --accent: #8cf04a; --accent-ink: #111111;
+  --line: 3px solid #111111; --radius: 0px; --pill-radius: 0px;
+  --shadow: 7px 7px 0 #111111;
+  --font-display: "Space Mono", ui-monospace, monospace;
+  --font-ui: "Space Mono", ui-monospace, monospace;
+  --font-body: "Space Mono", ui-monospace, monospace;
+  --particle-a: #111111; --particle-b: #4e7d1f;
+  --overlay: #262327f5;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="pookie"] {
+  --bg: #ffe4ee; --ink: #6d1f45;
+  --bg-image:
+    radial-gradient(circle, #ffffffcc 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 0, #ffc2d9 0, transparent 60%);
+  --bg-size: 46px 46px, 100% 100%;
+  --panel-bg: #fffafc; --panel-ink: #5c1a3a; --muted: #8a4a66;
+  --accent: #b8326a; --accent-ink: #ffffff;
+  --line: 2px solid #f29bbd; --radius: 26px; --pill-radius: 999px;
+  --shadow: 0 14px 34px #c2447a30;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-ui: "Fredoka", system-ui, sans-serif;
+  --font-body: "Fraunces", Georgia, serif;
+  --particle-a: #e0528c; --particle-b: #ff9fc2;
+  --overlay: #ffd9e8f5;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="dark-academia"] {
+  --bg: #1d1712; --ink: #eee3cc;
+  --bg-image: radial-gradient(ellipse at 50% 20%, #5a3f2466, transparent 65%),
+    repeating-linear-gradient(90deg, #00000033 0 2px, transparent 2px 90px);
+  --bg-size: auto;
+  --panel-bg: #f1e7d0; --panel-ink: #2b1d12; --muted: #5e4a35;
+  --accent: #6e2b25; --accent-ink: #f6ecd6;
+  --line: 4px double #8a6a3b; --radius: 2px; --pill-radius: 2px;
+  --shadow: 0 18px 40px #0009;
+  --font-display: "Cormorant Garamond", Garamond, serif;
+  --font-ui: "EB Garamond", Garamond, serif;
+  --font-body: "EB Garamond", Garamond, serif;
+  --particle-a: #c9a66b; --particle-b: #9a4a3c;
+  --overlay: #18120df5;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="chrome-liquid"] {
+  --bg: #c9d1dc; --ink: #10131a;
+  --bg-image: radial-gradient(ellipse at 20% 30%, #ffffff 0, transparent 38%),
+    radial-gradient(ellipse at 78% 70%, #b9a7ff99 0, transparent 42%),
+    linear-gradient(120deg, #aab4c2, #eef2f7 35%, #9aa6b8 55%, #e4e9f1 75%, #a8b0c0);
+  --bg-size: auto;
+  --panel-bg: #f7f9fc; --panel-ink: #10131a; --muted: #454e60;
+  --accent: #2f3cc9; --accent-ink: #ffffff;
+  --line: 1px solid #7d889c; --radius: 22px; --pill-radius: 999px;
+  --shadow: inset 0 1px 0 #fff, 0 16px 36px #3a46664d;
+  --font-display: "Syne", system-ui, sans-serif;
+  --font-ui: "Syne", system-ui, sans-serif;
+  --font-body: system-ui, "Segoe UI", sans-serif;
+  --particle-a: #3a45c4; --particle-b: #5b6475;
+  --overlay: #bcc5d3f5;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="punk-zine"] {
+  --bg: #e9e6df; --ink: #0d0d0d;
+  --bg-image: radial-gradient(#0d0d0d2e 1.2px, transparent 1.6px),
+    linear-gradient(168deg, transparent 0 62%, #ff2e63 62% 71%, transparent 71%);
+  --bg-size: 9px 9px, 100% 100%;
+  --panel-bg: #fffef9; --panel-ink: #0d0d0d; --muted: #3d3a36;
+  --accent: #c8003c; --accent-ink: #ffffff;
+  --line: 2px solid #0d0d0d; --radius: 0px; --pill-radius: 0px;
+  --shadow: -6px 7px 0 #0d0d0d;
+  --font-display: "Anton", Impact, sans-serif;
+  --font-ui: "Courier Prime", "Courier New", monospace;
+  --font-body: "Courier Prime", "Courier New", monospace;
+  --particle-a: #0d0d0d; --particle-b: #c8003c;
+  --overlay: #1a1a1af5;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="retro-terminal"] {
+  --bg: #020a04; --ink: #7dff9b;
+  --bg-image: repeating-linear-gradient(0deg, #7dff9b12 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at center, #0c3318, transparent 70%);
+  --bg-size: auto;
+  --panel-bg: #04140a; --panel-ink: #b6ffc6; --muted: #74c98a;
+  --accent: #7dff9b; --accent-ink: #021006;
+  --line: 1px solid #3fbf63; --radius: 0px; --pill-radius: 0px;
+  --shadow: 0 0 18px #3fbf6340;
+  --font-display: "VT323", ui-monospace, monospace;
+  --font-ui: "IBM Plex Mono", ui-monospace, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, monospace;
+  --particle-a: #7dff9b; --particle-b: #2e9e50;
+  --overlay: #010603f7;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="sunlit-editorial"] {
+  --bg: #f6efe2; --ink: #23201b;
+  --bg-image: linear-gradient(115deg, transparent 0 28%, #ffd27a55 28% 40%, transparent 40% 52%, #ffd27a40 52% 60%, transparent 60%),
+    radial-gradient(circle at 88% 8%, #ffb45c66, transparent 45%);
+  --bg-size: auto;
+  --panel-bg: #fffcf6; --panel-ink: #23201b; --muted: #625a4d;
+  --accent: #a63d12; --accent-ink: #fffcf6;
+  --line: 1px solid #d8ccb6; --radius: 0px; --pill-radius: 999px;
+  --shadow: 0 22px 44px -18px #6b4a2055;
+  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-ui: "Newsreader", Georgia, serif;
+  --font-body: "Newsreader", Georgia, serif;
+  --particle-a: #c65a1e; --particle-b: #b8913c;
+  --overlay: #f2e8d6f5;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+[data-theme="midnight-arcade"] {
+  --bg: #070720; --ink: #f2f2ff;
+  --bg-image: linear-gradient(transparent 55%, #ff3df233),
+    repeating-linear-gradient(0deg, transparent 0 47px, #35e0ff2e 47px 48px),
+    repeating-linear-gradient(90deg, transparent 0 47px, #35e0ff2e 47px 48px);
+  --bg-size: auto;
+  --panel-bg: #11113a; --panel-ink: #f2f2ff; --muted: #b9b9e6;
+  --accent: #ffd23f; --accent-ink: #14102e;
+  --line: 3px solid #35e0ff; --radius: 6px; --pill-radius: 6px;
+  --shadow: 0 6px 0 #ff3df2;
+  --font-display: "Press Start 2P", ui-monospace, monospace;
+  --font-ui: "Chakra Petch", system-ui, sans-serif;
+  --font-body: "Chakra Petch", system-ui, sans-serif;
+  --particle-a: #35e0ff; --particle-b: #ff3df2;
+  --overlay: #05051af7;
+  --bar-display: none; --bar-bg: transparent;
+}
+
+/* ---------- per-theme decoration ---------- */
+[data-theme="neo-brutalist"] .pill { background: var(--accent); color: var(--accent-ink); text-transform: uppercase; }
+[data-theme="neo-brutalist"] .badge-inner { background: #efff4a; color: #111; }
+[data-theme="neo-brutalist"] .tags li:nth-child(even) { background: #efff4a; color: #111; }
+[data-theme="cyber-y2k"] .brand,
+[data-theme="cyber-y2k"] .intro-text { text-shadow: 0 0 18px #ff2bd6aa; }
+[data-theme="maximalist-kawaii"] .tile:nth-child(odd) .tile-card { rotate: -2.5deg; }
+[data-theme="maximalist-kawaii"] .tile:nth-child(even) .tile-card { rotate: 2deg; }
+[data-theme="pookie"] .tile-card::after {
+  content: "🎀"; position: absolute; top: -14px; left: 50%; translate: -50% 0; font-size: 28px;
+}
+
+[data-theme="dark-academia"] .panel { outline: 1px solid #8a6a3b; outline-offset: -10px; }
+[data-theme="dark-academia"] .tile-card { padding: 7px; }
+[data-theme="dark-academia"] .d-info h2 { font-weight: 600; font-style: italic; }
+[data-theme="dark-academia"] .story { font-size: 1.18rem; }
+
+[data-theme="chrome-liquid"] :is(.panel, .tile-card) {
+  border: 2px solid transparent;
+  background: linear-gradient(var(--panel-bg), var(--panel-bg)) padding-box,
+    conic-gradient(from 40deg, #fff, #7d889c, #c8b8ff, #fff, #6f7c92, #aee6ff, #fff) border-box;
+}
+[data-theme="chrome-liquid"] .d-info h2 { font-weight: 800; }
+
+[data-theme="punk-zine"] .tile-card { padding: 8px 8px 30px; }
+[data-theme="punk-zine"] .tile:nth-child(3n) .tile-card { rotate: -3deg; }
+[data-theme="punk-zine"] .tile:nth-child(3n+1) .tile-card { rotate: 2deg; }
+[data-theme="punk-zine"] .tile img { filter: grayscale(1) contrast(1.25); }
+[data-theme="punk-zine"] .d-info h2 { text-transform: uppercase; }
+[data-theme="punk-zine"] .tags li:nth-child(odd) { background: #0d0d0d; color: #fffef9; }
+[data-theme="punk-zine"] .brand { rotate: -2deg; }
+
+[data-theme="retro-terminal"] :is(.brand, .intro-text) { text-shadow: 0 0 10px #7dff9b99; }
+[data-theme="retro-terminal"] .intro-text { font-family: var(--font-display); font-size: clamp(1.7rem, 4vw, 3.4rem); }
+[data-theme="retro-terminal"] .d-label::before { content: "> "; }
+[data-theme="retro-terminal"] .story { font-size: 1rem; }
+
+[data-theme="sunlit-editorial"] .tile-card { padding: 10px; }
+[data-theme="sunlit-editorial"] .d-info h2 { font-weight: 400; font-size: clamp(2.4rem, 5.4vw, 4.6rem); line-height: 1; }
+[data-theme="sunlit-editorial"] .story { font-size: 1.18rem; }
+[data-theme="sunlit-editorial"] .story p:first-child::first-letter {
+  float: left; font-family: var(--font-display); font-size: 3.6em; line-height: .85; padding-right: .08em; color: var(--accent);
+}
+
+[data-theme="midnight-arcade"] .d-info h2 { font-size: clamp(1.15rem, 2.3vw, 1.9rem); line-height: 1.5; }
+[data-theme="midnight-arcade"] .d-music h3 { font-size: .95rem; line-height: 1.6; }
+[data-theme="midnight-arcade"] .brand { font-size: .72rem; }
+[data-theme="midnight-arcade"] .intro-text { text-shadow: 3px 3px 0 #ff3df2; }

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="punk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Creative Development Studio</title>
+  <meta name="description" content="">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&family=Chakra+Petch:wght@500;700&family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;700&family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=VT323&display=swap">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes.css">
+
+  <!-- Applies the saved theme before first paint (no flash). -->
+  <script>try{var t=localStorage.getItem('studio-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="siteHeader"></header>
+
+  <main id="main">
+    <section id="hero" class="hero" data-section="1" aria-label="Intro"></section>
+    <section id="about" class="about" data-section="2" aria-label="The studio"></section>
+    <section id="focus" class="focus" data-section="3" aria-label="Focus and recognitions"></section>
+    <section id="cases" class="cases" data-section="4" aria-label="Projects"></section>
+    <section id="services" class="services" data-section="5" aria-label="Services"></section>
+    <section id="contact" class="contact" data-section="6" aria-label="Contact"></section>
+  </main>
+
+  <div class="counter" id="sectionCounter" aria-hidden="true">/01</div>
+  <div class="theme-dock" id="themeDock" role="group" aria-label="Choose a theme"></div>
+  <dialog class="reel-dialog" id="reelDialog" aria-label="Showreel"></dialog>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

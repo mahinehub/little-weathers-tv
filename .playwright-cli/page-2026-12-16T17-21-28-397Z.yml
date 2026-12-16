@@ -1,0 +1,7 @@
+- generic [active] [ref=e1]:
+  - banner:
+    - paragraph: Screen saver mode
+  - generic [aria-hidden]:
+    - strong: 11:21 PM
+    - generic: Wednesday, December 16
+  - button "Menu"

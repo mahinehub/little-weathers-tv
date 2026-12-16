@@ -1,0 +1,24 @@
+# Cloudflare Pages + Workers KV uploader for ONE client. No database, no R2, no card needed:
+# content.json and the photos live in one KV namespace (25 MiB per item, so photos are capped at 24 MB).
+# This file, functions/ and upload.html are admin-only: they are never copied into the Android APK.
+#
+# ---- one-time setup per client (details: CLAUDE.md "New client: Cloudflare + APK") ----
+#   1. npx wrangler kv namespace create ARCHIVE_KV       # prints an id: paste it below as `id`
+#   2. node scripts/stage-pages.mjs                      # builds .pages-dist/ (allow-list, no android/, no Reference/)
+#   3. npx wrangler pages project create <name below> --production-branch main
+#   4. npx wrangler pages secret put ADMIN_PIN --project-name <name below>   # the studio PIN, 6+ characters
+#   5. npx wrangler pages deploy                         # reads this file
+#
+# Local test:  create .dev.vars containing  ADMIN_PIN=123456  then  npx wrangler pages dev
+# Never put ADMIN_PIN in a [vars] block here: this file is plain text and gets shared.
+#
+# Free-plan limits (per day): 1,000 KV writes (an upload is 2, an edit or delete 1-2), 100,000 reads, 1 GB stored.
+# KV is eventually consistent: a change can take up to ~60 s to show on the TV or in other regions.
+
+name = "photo-archive"                    # becomes https://<name>.pages.dev  (use a unique name per client)
+compatibility_date = "2026-12-01"
+pages_build_output_dir = ".pages-dist"
+
+[[kv_namespaces]]
+binding = "ARCHIVE_KV"                    # the name functions/ read as env.ARCHIVE_KV: do not rename
+id = "8f044d9883ba4a6dad0636448d2157fe"          # from step 1
