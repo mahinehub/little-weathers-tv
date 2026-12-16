@@ -22,3 +22,5 @@ pages_build_output_dir = ".pages-dist"
 [[kv_namespaces]]
 binding = "ARCHIVE_KV"                    # the name functions/ read as env.ARCHIVE_KV: do not rename
 id = "8f044d9883ba4a6dad0636448d2157fe"          # from step 1
+[vars]
+ADMIN_PIN = "1234"
